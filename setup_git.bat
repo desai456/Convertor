@@ -1,0 +1,19 @@
+@echo off
+echo Initializing git...
+git init
+
+echo Adding files...
+git add .
+
+echo Committing...
+git commit -m "Initial commit"
+
+echo Renaming branch...
+git branch -M main
+
+echo Setting remote...
+git remote remove origin 2>nul
+git remote add origin https://github.com/desai456/Convertor.git
+
+echo Pushing...
+git push -u origin main

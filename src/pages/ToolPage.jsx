@@ -9,6 +9,33 @@ import { useConverter } from '../hooks/useConverter';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, FileType, CheckCircle, Download, AlertCircle, Loader2, ArrowUp, ArrowDown, Trash2, Split, Layers, Ban, Lock, RotateCw, RefreshCw, RotateCcw } from 'lucide-react';
 
+const MIME_TYPES = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', bmp: 'image/bmp', tiff: 'image/tiff', webp: 'image/webp', svg: 'image/svg+xml', heic: 'image/heic', raw: 'image/x-adobe-dng', image: 'image/*',
+  pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', odt: 'application/vnd.oasis.opendocument.text', ods: 'application/vnd.oasis.opendocument.spreadsheet', odp: 'application/vnd.oasis.opendocument.presentation', rtf: 'application/rtf', html: 'text/html', md: 'text/markdown', csv: 'text/csv', xml: 'application/xml', txt: 'text/plain',
+  mp3: 'audio/mpeg', wav: 'audio/wav', aac: 'audio/aac', m4a: 'audio/mp4', flac: 'audio/x-flac', ogg: 'audio/ogg', wma: 'audio/x-ms-wma', audio: 'audio/*',
+  mp4: 'video/mp4', avi: 'video/x-msvideo', mov: 'video/quicktime', mkv: 'video/x-matroska', wmv: 'video/x-ms-wmv', webm: 'video/webm', video: 'video/*',
+  epub: 'application/epub+zip', mobi: 'application/x-mobipocket-ebook', azw3: 'application/vnd.amazon.ebook'
+};
+
+const getAcceptedFormats = (tool) => {
+  if (!tool.from) return undefined;
+  
+  const formats = {};
+  const mimeType = MIME_TYPES[tool.from] || '*/*';
+  
+  if (['image', 'audio', 'video'].includes(tool.from)) {
+    formats[mimeType] = [];
+  } else {
+    formats[mimeType] = [`.${tool.from}`];
+  }
+  
+  if (tool.id.includes('pdf') || (tool.category && tool.category.includes('PDF'))) {
+    formats['application/pdf'] = ['.pdf'];
+  }
+  
+  return formats;
+};
+
 const ToolPage = () => {
   const { id } = useParams();
   const tool = TOOLS.find(t => t.id === id);
@@ -149,7 +176,7 @@ const ToolPage = () => {
           {files.length === 0 ? (
             <DropZone 
               onFileSelect={handleFileSelect} 
-              acceptedFormats={tool.from ? { [`image/${tool.from}`]: [`.${tool.from}`], 'application/pdf': ['.pdf'] } : undefined} 
+              acceptedFormats={getAcceptedFormats(tool)} 
               multiple={isMultiFile}
             />
           ) : (
